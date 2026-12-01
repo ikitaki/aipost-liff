@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>分析85</title>
+<title>分析86</title>
+  <!-- ★liff_analytics.html86（2026年12月1日）：先月のレポートの直し（Kenさん指示）。①月ごとのグラフは、いつも6か月分を出す（1か月分だと横いっぱいの四角に見え、意味も分かりにくかったため）。使っていなかった月は0・0件で出す。②「画像で保存」を「レポートを保存」にし、押すと端末に直接保存する（できない端末は共有の画面、どちらも無い時は今までどおり画像を出す）。保存できなかった時のため、画像と長押しの案内も下に出す -->
   <!-- ★liff_analytics.html85（2026年11月23日）：同意の窓の文に「また、」を入れた（文言の直し案_01で決めた文。ほかの画面と同じにする。分析84で抜けていた） -->
   <!-- ★liff_analytics.html84（2026年11月22日）：ヘッダーの「まるっとポスト」を消した（名前が長く、画面の名前が2行に折れたため）。<title>からも名前を外した（LINEの上の帯で切れたため。Kenさん指摘） -->
   <!-- ★liff_analytics.html83（2026年11月22日）：文言の直し（文言の直し案_01）。名前を「まるっとポスト」にした・同意の窓の文・登録が見つからない時の文・「確かめる」を「確認」にそろえた・注意書き・ネガティブなコメントの文・「ご利用期間の予約」・ガイドの文（Kenさん指示） -->
@@ -413,7 +414,7 @@
 
 <div class="header">
   <span style="font-size:20px;">📊</span>
-  <span class="header-logo"><span class="nowrap">分析85</span></span>
+  <span class="header-logo"><span class="nowrap">分析86</span></span>
   <span class="header-sub"></span>
   <!-- ★お知らせ：ベル（未読があれば右上に件数）。押すとお知らせの一覧を開く -->
   <button type="button" class="header-bell" id="header-bell" onclick="aipostOpenNotices()" aria-label="お知らせ"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="header-bell-badge" id="header-bell-badge"></span></button>
@@ -1920,7 +1921,7 @@ const TRACE_KEY = 'aipost_trace';
 // ★liff_analytics.html69：ガイド⑥を実際の仕組みに合わせた（「LITEプラン以上の店舗」・「30日間の投稿数」・「自分を除いて5店舗以上」。メモ・Kenさん承認）
 // ★liff_analytics.html70：「最新の状況」の言葉ごとの「？」（EG率・初速スコア順位・総合初速スコア・SNS別初速スコア・データ蓄積率）をやめ、見出しの横の「？」にまとめた（Kenさん指示）
 // ★liff_analytics.html71：残り予約枠を、上の帯のプランと料金の行の右端に移した（5画面でそろえた。Kenさん指示）。
-const TRACE_SCREEN = '分析85';
+const TRACE_SCREEN = '分析86';
 
 // ★liff_analytics.html64：言葉の意味（「？」を押すと窓で出す。短く、やさしい言葉で）
 const TERM_TEXT = {
@@ -2621,11 +2622,24 @@ function reportBarList(items, valueOf, labelOf, fmt, color) {
   }).join('');
 }
 
+// ★liff_analytics.html86：いつも6か月分（レポートの月とその前の5か月）を出す。GASに無い月は 0・0件 で出す
+function reportSixMonths(year, month, months) {
+  const byLabel = {};
+  (Array.isArray(months) ? months : []).forEach(function (m) { if (m && m.label) byLabel[String(m.label)] = m; });
+  const out = [];
+  for (let k = 5; k >= 0; k--) {
+    const mm = ((Number(month) - 1 - k) % 12 + 12) % 12 + 1;
+    const label = mm + '月';
+    out.push(byLabel[label] || { label: label, posts: 0, reactions: 0, eg: 0 });
+  }
+  return out;
+}
+
 function reportColumns(months) {
   const max = Math.max.apply(null, months.map(function (m) { return Number(m.reactions) || 0; }).concat([0]));
   return '<div style="display:flex;align-items:flex-end;gap:6px;height:110px;padding-top:14px;">' + months.map(function (m, i) {
     const v = Number(m.reactions) || 0;
-    const h = max > 0 ? Math.max(2, Math.round(v / max * 80)) : 0;
+    const h = max > 0 && v > 0 ? Math.max(2, Math.round(v / max * 80)) : 0; // ★liff_analytics.html86：0の月は棒を描かない
     const last = i === months.length - 1;
     return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;">' +
       '<span style="font-size:9px;color:var(--text-sub);">' + v.toLocaleString() + '</span>' +
@@ -2722,7 +2736,7 @@ function openMonthlyReport() {
       '<div class="report-num"><div class="report-num-label">反応の<wbr>合計</div><div class="report-num-val">' + (Number(r.reactions) || 0).toLocaleString() + '</div></div>' +
       '<div class="report-num"><div class="report-num-label">EG率</div><div class="report-num-val">' + (Number(r.eg) || 0).toFixed(1) + '<span style="font-size:11px;">%</span></div></div>' +
     '</div></div>' +
-    sec('📈 月ごとの<wbr>反応の<wbr>合計と<wbr>投稿数', months.length ? reportColumns(months) : '') +
+    sec('📈 月ごとの<wbr>反応の<wbr>合計と<wbr>投稿数', reportColumns(reportSixMonths(r.year, r.month, months))) +
     sec('👥 フォロワーの<wbr>推移<wbr>（月末）', fol.length ? reportFollowerLines(fol) : '') +
     sec('📱 SNSごとの<wbr>比べ<wbr>（投稿1件<wbr>あたりの<wbr>反応）', bySns.length ? reportBarList(bySns, function (x) { return Number(x.reactionsPer) || 0; },
       function (x) { return escapeHtmlText(x.sns); }, function (x) { return (Number(x.reactionsPer) || 0).toFixed(1) + '・' + (Number(x.eg) || 0).toFixed(1) + '%'; }, '#3949ab') : few) +
@@ -2739,7 +2753,7 @@ function openMonthlyReport() {
       (note.down && note.down.length ? '<div class="report-text" style="font-weight:700;color:#c62828;margin-top:4px;">落ちた点</div>' + list(note.down) : '') +
       (note.next && note.next.length ? '<div class="report-text" style="font-weight:700;color:var(--primary);margin-top:4px;">来月のおすすめ</div>' + list(note.next) : '')) +
     '<div class="report-foot">まるっとポスト</div>';
-  document.getElementById('report-actions').innerHTML = '<button type="button" class="report-save-btn" id="report-save-btn" onclick="saveMonthlyReportImage()">画像で<wbr>保存</button>';
+  document.getElementById('report-actions').innerHTML = '<button type="button" class="report-save-btn" id="report-save-btn" onclick="saveMonthlyReportImage()">レポートを<wbr>保存</button>';
   document.getElementById('report-overlay').classList.add('open');
   document.getElementById('report-overlay').scrollTop = 0;
 }
@@ -2760,19 +2774,51 @@ function loadReportImageTool() {
   });
 }
 
+// ★liff_analytics.html86：押すと端末に直接保存する。直接の保存ができない端末は共有の画面を出す。
+// LINEの中の画面では、直接の保存が動いたかを知る方法が無いため、保存できなかった時のために、画像と長押しの案内も下に出す。
 function saveMonthlyReportImage() {
   const actions = document.getElementById('report-actions');
   const btn = document.getElementById('report-save-btn');
-  if (btn) { btn.disabled = true; btn.textContent = '画像を作っています…'; }
+  const r = monthlyReportData || {};
+  const fileName = 'maruttopost_report_' + (r.year || '') + '-' + ('0' + (r.month || '')).slice(-2) + '.png';
+  const saveBtnHtml = '<button type="button" class="report-save-btn" id="report-save-btn" onclick="saveMonthlyReportImage()">レポートを<wbr>保存</button>';
+  if (btn) { btn.disabled = true; btn.textContent = '保存の準備をしています…'; }
   loadReportImageTool().then(function (h2c) {
     return h2c(document.getElementById('report-page'), { scale: 2, backgroundColor: '#ffffff' });
   }).then(function (canvas) {
-    actions.innerHTML = '<div class="report-saved">' +
-      '<p class="wrap-ja" style="font-size:12px;color:var(--text);margin-bottom:8px;">画像を<wbr>長押しして、<wbr>保存してください。</p>' +
-      '<img alt="先月のレポート" src="' + canvas.toDataURL('image/png') + '"></div>';
+    const dataUrl = canvas.toDataURL('image/png');
+    const showImage = function (msg) {
+      actions.innerHTML = saveBtnHtml + '<div class="report-saved" style="margin-top:12px;">' +
+        '<p class="wrap-ja" style="font-size:12px;color:var(--text-sub);margin-bottom:8px;">' + msg + '</p>' +
+        '<img alt="先月のレポート" src="' + dataUrl + '"></div>';
+    };
+    const canDownload = 'download' in document.createElement('a');
+    if (canDownload) {
+      // 1. 端末に直接保存する
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      traceLog('レポート画像：直接の保存を試した');
+      showImage('保存されない時は、<wbr>下の画像を<wbr>長押しして、<wbr>保存してください。');
+      return;
+    }
+    // 2. 共有の画面を出す
+    return new Promise(function (resolve) { canvas.toBlob(resolve, 'image/png'); }).then(function (blob) {
+      const file = blob ? new File([blob], fileName, { type: 'image/png' }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        traceLog('レポート画像：共有の画面を出した');
+        showImage('保存されない時は、<wbr>下の画像を<wbr>長押しして、<wbr>保存してください。');
+        return navigator.share({ files: [file] }).catch(function () {});
+      }
+      // 3. どちらも無い時は、画像を出して長押しで保存してもらう
+      traceLog('レポート画像：長押しの案内を出した');
+      showImage('画像を<wbr>長押しして、<wbr>保存してください。');
+    });
   }).catch(function () {
-    actions.innerHTML = '<p class="wrap-ja" style="font-size:12px;color:#c62828;margin-bottom:8px;">画像を<wbr>作れませんでした。<wbr>もう一度<wbr>お試しください。</p>' +
-      '<button type="button" class="report-save-btn" id="report-save-btn" onclick="saveMonthlyReportImage()">画像で<wbr>保存</button>';
+    actions.innerHTML = '<p class="wrap-ja" style="font-size:12px;color:#c62828;margin-bottom:8px;">保存できませんでした。<wbr>もう一度<wbr>お試しください。</p>' + saveBtnHtml;
   });
 }
 
